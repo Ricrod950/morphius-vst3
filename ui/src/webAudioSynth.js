@@ -390,8 +390,8 @@ export class WebAudioSynth {
     this.headTilt += (targetTilt - this.headTilt) * (1 - Math.exp(-12 * dt));
 
     const pitchedNote = activeNote + this.params.pitchWheel * this.params.bendRange;
-    const targetAnger = activeCount > 0 ? Math.max(0, Math.min(1, (pitchedNote - 48) / 22)) : 0;
-    const angerRate = targetAnger > this.anger ? 12 : 6;
+    const targetAnger = activeCount > 0 ? Math.max(0, Math.min(1, (pitchedNote - 50) / 14)) : 0;
+    const angerRate = targetAnger > this.anger ? 16 : 6.5;
     this.anger += (targetAnger - this.anger) * (1 - Math.exp(-angerRate * dt));
     if (this.anger < 0.002) this.anger = 0;
 

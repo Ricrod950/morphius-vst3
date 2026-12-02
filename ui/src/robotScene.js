@@ -207,14 +207,14 @@ export class RobotScene {
           transformed.y -= mouthMask * uMouth * 0.028;
           transformed.z += mouthMask * uMouth * 0.011;
 
-          // Pitch-driven angry expression (serious when uAnger = 0, fierce V-brow & glare as notes rise)
+          // Pitch-driven angry expression (serious when uAnger = 0, fierce V-brow, snarl & glare as notes rise)
           float innerBrow =
             smoothstep(0.125, 0.030, abs(position.x)) *
             smoothstep(0.285, 0.330, position.y) *
             (1.0 - smoothstep(0.375, 0.420, position.y)) *
             smoothstep(0.175, 0.230, position.z);
-          transformed.y -= innerBrow * uAnger * 0.042;
-          transformed.z += innerBrow * uAnger * 0.016;
+          transformed.y -= innerBrow * uAnger * 0.072;
+          transformed.z += innerBrow * uAnger * 0.028;
 
           float outerBrow =
             smoothstep(0.125, 0.165, abs(position.x)) *
@@ -222,7 +222,7 @@ export class RobotScene {
             smoothstep(0.295, 0.340, position.y) *
             (1.0 - smoothstep(0.385, 0.430, position.y)) *
             smoothstep(0.165, 0.220, position.z);
-          transformed.y += outerBrow * uAnger * 0.020;
+          transformed.y += outerBrow * uAnger * 0.036;
 
           float lowerEyeSquint =
             smoothstep(0.045, 0.075, abs(position.x)) *
@@ -230,7 +230,7 @@ export class RobotScene {
             smoothstep(0.215, 0.245, position.y) *
             (1.0 - smoothstep(0.265, 0.290, position.y)) *
             smoothstep(0.185, 0.230, position.z);
-          transformed.y += lowerEyeSquint * uAnger * 0.012;
+          transformed.y += lowerEyeSquint * uAnger * 0.024;
 
           float mouthFrown =
             smoothstep(0.060, 0.095, abs(position.x)) *
@@ -238,13 +238,21 @@ export class RobotScene {
             smoothstep(0.095, 0.130, position.y) *
             (1.0 - smoothstep(0.170, 0.205, position.y)) *
             smoothstep(0.165, 0.210, position.z);
-          transformed.y -= mouthFrown * uAnger * 0.011;
+          transformed.y -= mouthFrown * uAnger * 0.024;
+
+          float upperLipSnarl =
+            smoothstep(0.060, 0.018, abs(position.x)) *
+            smoothstep(0.145, 0.172, position.y) *
+            (1.0 - smoothstep(0.195, 0.222, position.y)) *
+            smoothstep(0.175, 0.220, position.z);
+          transformed.y += upperLipSnarl * uAnger * 0.012;
+          transformed.z += upperLipSnarl * uAnger * 0.008;
 
           // Head nod + musical pitch tilt + fierce forward lean anchored at neck (y ~ 0.07)
           float headMask = smoothstep(0.055, 0.145, position.y);
           if (headMask > 0.001) {
             vec3 pHead = transformed - vec3(0.0, 0.07, 0.0);
-            float nod = uPulse * 0.085 + uAnger * 0.075 + uGlow * 0.025 * sin(uTime * 4.5);
+            float nod = uPulse * 0.095 + uAnger * 0.145 + uGlow * 0.025 * sin(uTime * 4.5);
             float cn = cos(nod);
             float sn = sin(nod);
             float ny = pHead.y * cn - pHead.z * sn;
@@ -259,6 +267,7 @@ export class RobotScene {
             float ty = pHead.x * st + pHead.y * ct;
             pHead.x = tx;
             pHead.y = ty;
+            pHead.x += sin(uTime * 34.0) * 0.0045 * uAnger * uGlow;
 
             transformed = mix(transformed, pHead + vec3(0.0, 0.07, 0.0), headMask);
           }
@@ -316,15 +325,18 @@ export class RobotScene {
           float eyeWhiteKey = smoothstep(0.24, 0.34, eyeMinC) * (1.0 - smoothstep(0.08, 0.14, eyeChroma)) * skinReject;
           float eyeMask = clamp(eyeRegion * eyeWhiteKey, 0.0, 1.0);
 
-          float angryLidY = mix(0.410, 0.292 + (abs(vLocalPos.x) - 0.050) * 0.46, uAnger);
-          float angryLidCut = smoothstep(angryLidY - 0.007, angryLidY + 0.007, vLocalPos.y);
+          float angryLidY = mix(0.415, 0.246 + (abs(vLocalPos.x) - 0.050) * 0.68, uAnger);
+          float topCut = smoothstep(angryLidY - 0.006, angryLidY + 0.006, vLocalPos.y);
+          float angryBotY = mix(0.210, 0.244 + (abs(vLocalPos.x) - 0.050) * 0.14, uAnger);
+          float botCut = (1.0 - smoothstep(angryBotY - 0.006, angryBotY + 0.006, vLocalPos.y)) * smoothstep(0.05, 0.35, uAnger);
+          float angryLidCut = clamp(max(topCut, botCut), 0.0, 1.0);
           float visibleEyeMask = eyeMask * (1.0 - angryLidCut);
-          float browLidOverlay = eyeMask * angryLidCut * smoothstep(0.02, 0.20, uAnger);
+          float browLidOverlay = eyeMask * angryLidCut * smoothstep(0.02, 0.18, uAnger);
 
-          vec3 unlitEye = vec3(0.024, 0.028, 0.036);
-          vec3 litEye = mix(unlitEye, vec3(0.96, 0.98, 1.0), smoothstep(0.0, 0.70, uGlow));
+          vec3 unlitEye = vec3(0.020, 0.024, 0.032);
+          vec3 litEye = mix(unlitEye, vec3(0.97, 0.99, 1.0), smoothstep(0.0, 0.65, uGlow));
           diffuseColor.rgb = mix(diffuseColor.rgb, litEye, visibleEyeMask);
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.030, 0.033, 0.042), browLidOverlay);`
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.014, 0.018), browLidOverlay);`
         )
         .replace(
           '#include <emissivemap_fragment>',
@@ -336,7 +348,7 @@ export class RobotScene {
           totalEmissiveRadiance += coreGlowCol * emissiveAmp * chestMask;
 
           vec3 eyeGlowCol = vec3(0.98, 0.99, 1.0);
-          float eyeEmissiveAmp = energyCurve * 0.92 + uPulse * 0.14 * uGlow;
+          float eyeEmissiveAmp = energyCurve * (0.95 + uAnger * 0.35) + uPulse * 0.18 * uGlow;
           totalEmissiveRadiance += eyeGlowCol * eyeEmissiveAmp * visibleEyeMask;`
         );
     };

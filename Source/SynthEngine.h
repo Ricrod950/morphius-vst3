@@ -343,8 +343,8 @@ public:
         headTiltVal += (targetTilt - headTiltVal) * (1.0f - std::exp (-12.0f * blockSec));
 
         const float pitchedNote = static_cast<float> (lastPlayedNote) + params.pitchWheel * static_cast<float> (params.bendRange);
-        const float targetAnger = activeCount > 0 ? std::clamp ((pitchedNote - 48.0f) / 22.0f, 0.0f, 1.0f) : 0.0f;
-        const float angerRate = targetAnger > angerVal ? 12.0f : 6.0f;
+        const float targetAnger = activeCount > 0 ? std::clamp ((pitchedNote - 50.0f) / 14.0f, 0.0f, 1.0f) : 0.0f;
+        const float angerRate = targetAnger > angerVal ? 16.0f : 6.5f;
         angerVal += (targetAnger - angerVal) * (1.0f - std::exp (-angerRate * blockSec));
         if (angerVal < 0.002f)
             angerVal = 0.0f;
