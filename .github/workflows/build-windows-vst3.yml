@@ -52,22 +52,22 @@ jobs:
           Copy-Item -Recurse "build/Morphius_artefacts/Release/VST3/DJ Morphius VST.vst3" "dist-win/DJ Morphius VST.vst3"
           Copy-Item -Recurse "build/Morphius_artefacts/Release/Standalone" "dist-win/DJ-Morphius-VST-Standalone"
           Copy-Item "scripts/INSTALAR_EN_FL_STUDIO.bat" "dist-win/INSTALAR_EN_FL_STUDIO.bat"
-          @"
-DJ MORPHIUS VST - Designed by RMUSIC (All Rights Reserved)
-==========================================================
-
-COMO INSTALAR EN FL STUDIO (WINDOWS 11):
-1. DESCOMPRIME todo este ZIP en una carpeta.
-2. Haz doble clic en INSTALAR_EN_FL_STUDIO.bat y acepta los permisos de Administrador.
-   (Eso copia la carpeta "DJ Morphius VST.vst3" en C:\Program Files\Common Files\VST3\)
-3. En FL Studio ve a: Options -> Manage plugins
-4. Marca "Rescan previously verified plugins" y "Rescan plugins with errors"
-5. Pulsa "Find installed plugins" y busca "DJ Morphius VST".
-
-Nota: Los plugins antiguos usan .dll (VST2), pero este usa el estandar moderno .vst3 (VST3),
-por eso DEBE ir en C:\Program Files\Common Files\VST3\ y NO en la carpeta de .dll.
-Tambien puedes probar el sintetizador sin abrir FL Studio abriendo DJ-Morphius-VST-Standalone\DJ Morphius VST.exe.
-"@ | Out-File -FilePath "dist-win/LEEME_INSTALACION.txt" -Encoding utf8
+          @(
+            'DJ MORPHIUS VST - Designed by RMUSIC (All Rights Reserved)'
+            '=========================================================='
+            ''
+            'COMO INSTALAR EN FL STUDIO (WINDOWS 11):'
+            '1. DESCOMPRIME todo este ZIP en una carpeta.'
+            '2. Haz doble clic en INSTALAR_EN_FL_STUDIO.bat y acepta los permisos de Administrador.'
+            '   (Eso copia la carpeta "DJ Morphius VST.vst3" en C:\Program Files\Common Files\VST3\)'
+            '3. En FL Studio ve a: Options -> Manage plugins'
+            '4. Marca "Rescan previously verified plugins" y "Rescan plugins with errors"'
+            '5. Pulsa "Find installed plugins" y busca "DJ Morphius VST".'
+            ''
+            'Nota: Los plugins antiguos usan .dll (VST2), pero este usa el estandar moderno .vst3 (VST3),'
+            'por eso DEBE ir en C:\Program Files\Common Files\VST3\ y NO en la carpeta de .dll.'
+            'Tambien puedes probar el sintetizador sin abrir FL Studio abriendo DJ-Morphius-VST-Standalone\DJ Morphius VST.exe.'
+          ) | Out-File -FilePath "dist-win/LEEME_INSTALACION.txt" -Encoding utf8
 
       - name: Upload DJ-Morphius-VST-RMUSIC-Windows11 artifact
         uses: actions/upload-artifact@v4
