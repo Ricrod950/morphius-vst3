@@ -6,20 +6,28 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 if(WIN32)
-    set(WEBVIEW2_DIR "${CMAKE_BINARY_DIR}/webview2")
-    if(NOT EXISTS "${WEBVIEW2_DIR}/build/native/include/WebView2.h")
-        message(STATUS "Downloading Microsoft.Web.WebView2 NuGet package for static WebView2 integration...")
+    set(WEBVIEW2_VERSION "1.0.1901.177")
+    set(WEBVIEW2_ROOT "${CMAKE_BINARY_DIR}/webview2")
+    set(WEBVIEW2_PKG_DIR "${WEBVIEW2_ROOT}/Microsoft.Web.WebView2.${WEBVIEW2_VERSION}")
+    if(NOT EXISTS "${WEBVIEW2_PKG_DIR}/build/native/include/WebView2.h")
+        message(STATUS "Downloading Microsoft.Web.WebView2 ${WEBVIEW2_VERSION} NuGet package...")
         file(DOWNLOAD
-            "https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.2903.40"
-            "${CMAKE_BINARY_DIR}/webview2.zip"
+            "https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/${WEBVIEW2_VERSION}/microsoft.web.webview2.${WEBVIEW2_VERSION}.nupkg"
+            "${CMAKE_BINARY_DIR}/webview2.nupkg"
+            STATUS WEBVIEW2_DL_STATUS
             SHOW_PROGRESS
         )
+        list(GET WEBVIEW2_DL_STATUS 0 WEBVIEW2_DL_CODE)
+        if(NOT WEBVIEW2_DL_CODE EQUAL 0)
+            message(FATAL_ERROR "Failed to download WebView2 NuGet package: ${WEBVIEW2_DL_STATUS}")
+        endif()
+        file(MAKE_DIRECTORY "${WEBVIEW2_PKG_DIR}")
         file(ARCHIVE_EXTRACT
-            INPUT "${CMAKE_BINARY_DIR}/webview2.zip"
-            DESTINATION "${WEBVIEW2_DIR}"
+            INPUT "${CMAKE_BINARY_DIR}/webview2.nupkg"
+            DESTINATION "${WEBVIEW2_PKG_DIR}"
         )
     endif()
-    set(JUCE_WEBVIEW2_PACKAGE_LOCATION "${WEBVIEW2_DIR}" CACHE PATH "Path to extracted Microsoft.Web.WebView2 NuGet package" FORCE)
+    set(JUCE_WEBVIEW2_PACKAGE_LOCATION "${WEBVIEW2_ROOT}" CACHE PATH "Path containing Microsoft.Web.WebView2 package directory" FORCE)
 endif()
 
 include(FetchContent)

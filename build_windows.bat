@@ -27,8 +27,8 @@ if errorlevel 1 exit /b 1
 popd
 
 echo.
-echo [2/3] Configurando proyecto JUCE 8 con Visual Studio 2022...
-cmake -B build -G "Visual Studio 17 2022" -A x64
+echo [2/3] Configurando proyecto JUCE 8 con Visual Studio...
+cmake -B build -A x64
 if errorlevel 1 exit /b 1
 
 echo.

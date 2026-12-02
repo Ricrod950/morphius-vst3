@@ -13,10 +13,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js 20
+      - name: Setup Node.js 22
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Build Morphius 3D Web UI
         working-directory: ui
@@ -24,8 +24,8 @@ jobs:
           npm install
           npm run build
 
-      - name: Configure CMake (Visual Studio 2022 x64)
-        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+      - name: Configure CMake (Windows x64)
+        run: cmake -B build -A x64
 
       - name: Build VST3 and Standalone (Release)
         run: cmake --build build --config Release --target Morphius_VST3 Morphius_Standalone --parallel
