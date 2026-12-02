@@ -41,10 +41,10 @@ echo ==================================================
 echo   COMPILACION COMPLETA!
 echo ==================================================
 echo VST3 generado en:
-echo   build\Morphius_artefacts\Release\VST3\Morphius.vst3
+echo   build\Morphius_artefacts\Release\VST3\DJ Morphius VST.vst3
 echo.
 echo Para instalar en FL Studio (Windows 11):
-echo   Copia toda la carpeta Morphius.vst3 a:
+echo   Copia toda la carpeta "DJ Morphius VST.vst3" a:
 echo   C:\Program Files\Common Files\VST3\
 echo ==================================================
 pause

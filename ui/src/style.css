@@ -634,12 +634,26 @@ body {
 
 .stage-hint {
   position: absolute;
-  bottom: 8px;
+  bottom: 22px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 10px;
+  font-size: 9.5px;
   letter-spacing: 0.06em;
-  color: rgba(210, 222, 238, 0.42);
+  color: rgba(210, 222, 238, 0.36);
+  pointer-events: none;
+  z-index: 3;
+  white-space: nowrap;
+}
+
+.copyright-bar {
+  position: absolute;
+  bottom: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: rgba(170, 210, 225, 0.62);
   pointer-events: none;
   z-index: 3;
   white-space: nowrap;

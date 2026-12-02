@@ -40,18 +40,20 @@ FetchContent_Declare(
 FetchContent_MakeAvailable(JUCE)
 
 juce_add_plugin(Morphius
-    COMPANY_NAME "Morphius"
-    BUNDLE_ID "com.morphius.tinysynth"
+    COMPANY_NAME "RMUSIC"
+    COMPANY_COPYRIGHT "All Rights Reserved - DJ Morphius VST Designed by RMUSIC"
+    DESCRIPTION "DJ Morphius VST - Designed by RMUSIC (All Rights Reserved)"
+    BUNDLE_ID "com.rmusic.djmorphiusvst"
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE
     NEEDS_MIDI_OUTPUT FALSE
     IS_MIDI_EFFECT FALSE
     EDITOR_WANTS_KEYBOARD_FOCUS TRUE
     COPY_PLUGIN_AFTER_BUILD FALSE
-    PLUGIN_MANUFACTURER_CODE Mrph
-    PLUGIN_CODE Mrp1
+    PLUGIN_MANUFACTURER_CODE Rmsc
+    PLUGIN_CODE Mrp2
     FORMATS VST3 Standalone
-    PRODUCT_NAME "Morphius"
+    PRODUCT_NAME "DJ Morphius VST"
     NEEDS_WEB_BROWSER TRUE
     NEEDS_WEBVIEW2 TRUE
     VST3_CATEGORIES "Instrument" "Synth"
