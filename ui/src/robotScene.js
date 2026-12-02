@@ -302,19 +302,21 @@ export class RobotScene {
           diffuseColor.rgb = mix(diffuseColor.rgb, litCore, chestMask);
 
           float eyeRegion =
-            smoothstep(0.048, 0.058, abs(vLocalPos.x)) *
-            smoothstep(0.200, 0.188, abs(vLocalPos.x)) *
-            smoothstep(0.244, 0.254, vLocalPos.y) *
-            (1.0 - smoothstep(0.328, 0.338, vLocalPos.y)) *
-            smoothstep(0.212, 0.224, vLocalPos.z);
+            smoothstep(0.038, 0.048, abs(vLocalPos.x)) *
+            smoothstep(0.222, 0.208, abs(vLocalPos.x)) *
+            smoothstep(0.218, 0.230, vLocalPos.y) *
+            (1.0 - smoothstep(0.380, 0.394, vLocalPos.y)) *
+            smoothstep(0.185, 0.200, vLocalPos.z) *
+            (1.0 - smoothstep(0.288, 0.302, vLocalPos.z));
 
           float eyeMinC = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
           float eyeMaxC = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
           float eyeChroma = eyeMaxC - eyeMinC;
-          float eyeWhiteKey = smoothstep(0.56, 0.74, eyeMinC) * (1.0 - smoothstep(0.06, 0.14, eyeChroma));
+          float skinReject = 1.0 - smoothstep(0.055, 0.095, diffuseColor.r - diffuseColor.b);
+          float eyeWhiteKey = smoothstep(0.24, 0.34, eyeMinC) * (1.0 - smoothstep(0.08, 0.14, eyeChroma)) * skinReject;
           float eyeMask = clamp(eyeRegion * eyeWhiteKey, 0.0, 1.0);
 
-          float angryLidY = mix(0.360, 0.282 + (abs(vLocalPos.x) - 0.055) * 0.44, uAnger);
+          float angryLidY = mix(0.410, 0.292 + (abs(vLocalPos.x) - 0.050) * 0.46, uAnger);
           float angryLidCut = smoothstep(angryLidY - 0.007, angryLidY + 0.007, vLocalPos.y);
           float visibleEyeMask = eyeMask * (1.0 - angryLidCut);
           float browLidOverlay = eyeMask * angryLidCut * smoothstep(0.02, 0.20, uAnger);
