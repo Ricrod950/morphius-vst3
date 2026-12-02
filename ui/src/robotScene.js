@@ -16,6 +16,7 @@ export class RobotScene {
       uMouth: { value: 0 },
       uPulse: { value: 0 },
       uHeadTilt: { value: 0 },
+      uAnger: { value: 0 },
       uGlowColor: { value: new THREE.Color(0x00e5ff) }
     };
 
@@ -23,14 +24,16 @@ export class RobotScene {
       chestCharge: 0,
       mouthOpen: 0,
       notePulse: 0,
-      headTilt: 0
+      headTilt: 0,
+      anger: 0
     };
 
     this.smoothState = {
       chestCharge: 0,
       mouthOpen: 0,
       notePulse: 0,
-      headTilt: 0
+      headTilt: 0,
+      anger: 0
     };
 
     this.clock = new THREE.Clock();
@@ -172,6 +175,7 @@ export class RobotScene {
       shader.uniforms.uMouth = this.uniforms.uMouth;
       shader.uniforms.uPulse = this.uniforms.uPulse;
       shader.uniforms.uHeadTilt = this.uniforms.uHeadTilt;
+      shader.uniforms.uAnger = this.uniforms.uAnger;
       shader.uniforms.uGlowColor = this.uniforms.uGlowColor;
 
       shader.vertexShader = shader.vertexShader
@@ -183,6 +187,7 @@ export class RobotScene {
           uniform float uMouth;
           uniform float uPulse;
           uniform float uHeadTilt;
+          uniform float uAnger;
           varying vec3 vLocalPos;`
         )
         .replace(
@@ -194,11 +199,52 @@ export class RobotScene {
           float breathe = sin(uTime * 1.8) * 0.0055 * smoothstep(-0.30, 0.15, position.y);
           transformed.y += breathe;
 
-          // Head nod + musical pitch tilt anchored at neck (y ~ 0.07)
+          // Lower jaw / mouth opening synced to synth envelope
+          float mouthX = exp(-(position.x * position.x) / (2.0 * 0.082 * 0.082));
+          float mouthY = smoothstep(0.070, 0.115, position.y) * (1.0 - smoothstep(0.165, 0.215, position.y));
+          float mouthZ = smoothstep(0.135, 0.215, position.z);
+          float mouthMask = mouthX * mouthY * mouthZ;
+          transformed.y -= mouthMask * uMouth * 0.028;
+          transformed.z += mouthMask * uMouth * 0.011;
+
+          // Pitch-driven angry expression (serious when uAnger = 0, fierce V-brow & glare as notes rise)
+          float innerBrow =
+            smoothstep(0.125, 0.030, abs(position.x)) *
+            smoothstep(0.285, 0.330, position.y) *
+            (1.0 - smoothstep(0.375, 0.420, position.y)) *
+            smoothstep(0.175, 0.230, position.z);
+          transformed.y -= innerBrow * uAnger * 0.042;
+          transformed.z += innerBrow * uAnger * 0.016;
+
+          float outerBrow =
+            smoothstep(0.125, 0.165, abs(position.x)) *
+            smoothstep(0.245, 0.200, abs(position.x)) *
+            smoothstep(0.295, 0.340, position.y) *
+            (1.0 - smoothstep(0.385, 0.430, position.y)) *
+            smoothstep(0.165, 0.220, position.z);
+          transformed.y += outerBrow * uAnger * 0.020;
+
+          float lowerEyeSquint =
+            smoothstep(0.045, 0.075, abs(position.x)) *
+            smoothstep(0.205, 0.170, abs(position.x)) *
+            smoothstep(0.215, 0.245, position.y) *
+            (1.0 - smoothstep(0.265, 0.290, position.y)) *
+            smoothstep(0.185, 0.230, position.z);
+          transformed.y += lowerEyeSquint * uAnger * 0.012;
+
+          float mouthFrown =
+            smoothstep(0.060, 0.095, abs(position.x)) *
+            smoothstep(0.160, 0.125, abs(position.x)) *
+            smoothstep(0.095, 0.130, position.y) *
+            (1.0 - smoothstep(0.170, 0.205, position.y)) *
+            smoothstep(0.165, 0.210, position.z);
+          transformed.y -= mouthFrown * uAnger * 0.011;
+
+          // Head nod + musical pitch tilt + fierce forward lean anchored at neck (y ~ 0.07)
           float headMask = smoothstep(0.055, 0.145, position.y);
           if (headMask > 0.001) {
             vec3 pHead = transformed - vec3(0.0, 0.07, 0.0);
-            float nod = uPulse * 0.085 + uGlow * 0.025 * sin(uTime * 4.5);
+            float nod = uPulse * 0.085 + uAnger * 0.075 + uGlow * 0.025 * sin(uTime * 4.5);
             float cn = cos(nod);
             float sn = sin(nod);
             float ny = pHead.y * cn - pHead.z * sn;
@@ -217,14 +263,6 @@ export class RobotScene {
             transformed = mix(transformed, pHead + vec3(0.0, 0.07, 0.0), headMask);
           }
 
-          // Lower jaw / mouth opening synced to synth envelope
-          float mouthX = exp(-(position.x * position.x) / (2.0 * 0.082 * 0.082));
-          float mouthY = smoothstep(0.070, 0.115, position.y) * (1.0 - smoothstep(0.165, 0.215, position.y));
-          float mouthZ = smoothstep(0.135, 0.215, position.z);
-          float mouthMask = mouthX * mouthY * mouthZ;
-          transformed.y -= mouthMask * uMouth * 0.028;
-          transformed.z += mouthMask * uMouth * 0.011;
-
           // Micro energy pulse on chest core
           float chestGeo = smoothstep(0.135, 0.04, abs(position.x))
                          * smoothstep(-0.205, -0.10, position.y)
@@ -239,6 +277,7 @@ export class RobotScene {
           `#include <common>
           uniform float uGlow;
           uniform float uPulse;
+          uniform float uAnger;
           uniform vec3 uGlowColor;
           varying vec3 vLocalPos;`
         )
@@ -275,9 +314,15 @@ export class RobotScene {
           float eyeWhiteKey = smoothstep(0.56, 0.74, eyeMinC) * (1.0 - smoothstep(0.06, 0.14, eyeChroma));
           float eyeMask = clamp(eyeRegion * eyeWhiteKey, 0.0, 1.0);
 
+          float angryLidY = mix(0.360, 0.282 + (abs(vLocalPos.x) - 0.055) * 0.44, uAnger);
+          float angryLidCut = smoothstep(angryLidY - 0.007, angryLidY + 0.007, vLocalPos.y);
+          float visibleEyeMask = eyeMask * (1.0 - angryLidCut);
+          float browLidOverlay = eyeMask * angryLidCut * smoothstep(0.02, 0.20, uAnger);
+
           vec3 unlitEye = vec3(0.024, 0.028, 0.036);
           vec3 litEye = mix(unlitEye, vec3(0.96, 0.98, 1.0), smoothstep(0.0, 0.70, uGlow));
-          diffuseColor.rgb = mix(diffuseColor.rgb, litEye, eyeMask);`
+          diffuseColor.rgb = mix(diffuseColor.rgb, litEye, visibleEyeMask);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.030, 0.033, 0.042), browLidOverlay);`
         )
         .replace(
           '#include <emissivemap_fragment>',
@@ -290,7 +335,7 @@ export class RobotScene {
 
           vec3 eyeGlowCol = vec3(0.98, 0.99, 1.0);
           float eyeEmissiveAmp = energyCurve * 0.92 + uPulse * 0.14 * uGlow;
-          totalEmissiveRadiance += eyeGlowCol * eyeEmissiveAmp * eyeMask;`
+          totalEmissiveRadiance += eyeGlowCol * eyeEmissiveAmp * visibleEyeMask;`
         );
     };
   }
@@ -301,6 +346,7 @@ export class RobotScene {
     if (typeof data.mouthOpen === 'number') this.targetTelemetry.mouthOpen = data.mouthOpen;
     if (typeof data.notePulse === 'number') this.targetTelemetry.notePulse = data.notePulse;
     if (typeof data.headTilt === 'number') this.targetTelemetry.headTilt = data.headTilt;
+    if (typeof data.anger === 'number') this.targetTelemetry.anger = data.anger;
   }
 
   _bindResize() {
@@ -333,6 +379,7 @@ export class RobotScene {
     this.smoothState.mouthOpen += (this.targetTelemetry.mouthOpen - this.smoothState.mouthOpen) * lerpRate;
     this.smoothState.notePulse += (this.targetTelemetry.notePulse - this.smoothState.notePulse) * lerpRate;
     this.smoothState.headTilt += (this.targetTelemetry.headTilt - this.smoothState.headTilt) * lerpRate;
+    this.smoothState.anger += (this.targetTelemetry.anger - this.smoothState.anger) * lerpRate;
 
     const glow = this.smoothState.chestCharge < 0.002 ? 0 : this.smoothState.chestCharge;
 
@@ -341,6 +388,7 @@ export class RobotScene {
     this.uniforms.uMouth.value = this.smoothState.mouthOpen;
     this.uniforms.uPulse.value = this.smoothState.notePulse;
     this.uniforms.uHeadTilt.value = this.smoothState.headTilt;
+    this.uniforms.uAnger.value = this.smoothState.anger;
 
     // Physical lighting & pedestal reaction
     this.chestPointLight.intensity = glow * 3.8 + this.smoothState.notePulse * glow * 1.1;

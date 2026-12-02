@@ -59,6 +59,7 @@ export class WebAudioSynth {
     this.notePulse = 0;
     this.mouthOpen = 0;
     this.headTilt = 0;
+    this.anger = 0;
     this.avgVelocity = 0.8;
   }
 
@@ -388,11 +389,18 @@ export class WebAudioSynth {
     const targetTilt = Math.max(-1, Math.min(1, this.params.pitchWheel * 0.65 + (activeCount > 0 ? (activeNote - 60) / 24 : 0)));
     this.headTilt += (targetTilt - this.headTilt) * (1 - Math.exp(-12 * dt));
 
+    const pitchedNote = activeNote + this.params.pitchWheel * this.params.bendRange;
+    const targetAnger = activeCount > 0 ? Math.max(0, Math.min(1, (pitchedNote - 48) / 22)) : 0;
+    const angerRate = targetAnger > this.anger ? 12 : 6;
+    this.anger += (targetAnger - this.anger) * (1 - Math.exp(-angerRate * dt));
+    if (this.anger < 0.002) this.anger = 0;
+
     return {
       chestCharge: this.chestCharge,
       mouthOpen: this.mouthOpen,
       notePulse: this.notePulse,
       headTilt: this.headTilt,
+      anger: this.anger,
       pitchWheel: this.params.pitchWheel,
       modWheel: this.params.modWheel,
       activeNotes: activeCount,

@@ -30,6 +30,7 @@ struct VisualTelemetry
     std::atomic<float> mouthOpen { 0.0f };
     std::atomic<float> notePulse { 0.0f };
     std::atomic<float> headTilt { 0.0f };
+    std::atomic<float> anger { 0.0f };
     std::atomic<int> activeNotes { 0 };
 };
 
@@ -49,6 +50,7 @@ public:
         mouthOpenVal = 0.0f;
         notePulseVal = 0.0f;
         headTiltVal = 0.0f;
+        angerVal = 0.0f;
         lfoPhase = 0.0f;
     }
 
@@ -340,10 +342,18 @@ public:
         const float targetTilt = std::clamp (params.pitchWheel * 0.65f + noteOffset, -1.0f, 1.0f);
         headTiltVal += (targetTilt - headTiltVal) * (1.0f - std::exp (-12.0f * blockSec));
 
+        const float pitchedNote = static_cast<float> (lastPlayedNote) + params.pitchWheel * static_cast<float> (params.bendRange);
+        const float targetAnger = activeCount > 0 ? std::clamp ((pitchedNote - 48.0f) / 22.0f, 0.0f, 1.0f) : 0.0f;
+        const float angerRate = targetAnger > angerVal ? 12.0f : 6.0f;
+        angerVal += (targetAnger - angerVal) * (1.0f - std::exp (-angerRate * blockSec));
+        if (angerVal < 0.002f)
+            angerVal = 0.0f;
+
         telemetry.chestCharge.store (chestChargeVal, std::memory_order_relaxed);
         telemetry.mouthOpen.store (mouthOpenVal, std::memory_order_relaxed);
         telemetry.notePulse.store (notePulseVal, std::memory_order_relaxed);
         telemetry.headTilt.store (headTiltVal, std::memory_order_relaxed);
+        telemetry.anger.store (angerVal, std::memory_order_relaxed);
         telemetry.activeNotes.store (activeCount, std::memory_order_relaxed);
     }
 
@@ -418,6 +428,7 @@ private:
     float mouthOpenVal = 0.0f;
     float notePulseVal = 0.0f;
     float headTiltVal = 0.0f;
+    float angerVal = 0.0f;
 };
 
 } // namespace morphius

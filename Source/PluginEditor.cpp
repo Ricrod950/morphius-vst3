@@ -136,6 +136,7 @@ void MorphiusAudioProcessorEditor::timerCallback()
     obj->setProperty ("mouthOpen",   audioProcessor.telemetry.mouthOpen.load (std::memory_order_relaxed));
     obj->setProperty ("notePulse",   audioProcessor.telemetry.notePulse.load (std::memory_order_relaxed));
     obj->setProperty ("headTilt",    audioProcessor.telemetry.headTilt.load (std::memory_order_relaxed));
+    obj->setProperty ("anger",       audioProcessor.telemetry.anger.load (std::memory_order_relaxed));
     obj->setProperty ("activeNotes", audioProcessor.telemetry.activeNotes.load (std::memory_order_relaxed));
     obj->setProperty ("pitchWheel",  audioProcessor.livePitchWheel.load (std::memory_order_relaxed));
     obj->setProperty ("modWheel",    audioProcessor.liveModWheel.load (std::memory_order_relaxed));
