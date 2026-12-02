@@ -3,6 +3,7 @@ import { DEFAULT_PARAMS, PRESETS, WebAudioSynth } from './webAudioSynth.js';
 export class SynthBridge {
   constructor() {
     this.isJuce = Boolean(window.__JUCE__ && window.__JUCE__.backend);
+    this._invokeId = 0;
     this.params = { ...DEFAULT_PARAMS };
     this.listeners = {
       telemetry: [],
@@ -39,14 +40,11 @@ export class SynthBridge {
   _callNative(name, args) {
     if (!this.isJuce) return;
     try {
-      const fn = window.__JUCE__.backend.getNativeFunction
-        ? window.__JUCE__.backend.getNativeFunction(name)
-        : null;
-      if (fn) {
-        fn(...args);
-      } else {
-        window.__JUCE__.backend.emitEvent(name, args);
-      }
+      window.__JUCE__.backend.emitEvent('__juce__invoke', {
+        name,
+        params: args,
+        resultId: ++this._invokeId
+      });
     } catch (e) {
       console.warn('JUCE native call warning:', name, e);
     }

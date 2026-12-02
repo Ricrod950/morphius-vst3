@@ -1,5 +1,6 @@
 #include "PluginEditor.h"
 #include <array>
+#include <cstring>
 
 namespace
 {
@@ -29,16 +30,13 @@ MorphiusAudioProcessorEditor::MorphiusAudioProcessorEditor (MorphiusAudioProcess
       audioProcessor (p),
       uiRootDir (resolveUiDirectory())
 {
-    setSize (960, 600);
-    setResizable (true, true);
-    setResizeLimits (760, 480, 1600, 1000);
-
     for (const auto* id : kParamIds)
         audioProcessor.apvts.addParameterListener (id, this);
 
     const auto userDataDir = juce::File::getSpecialLocation (juce::File::userApplicationDataDirectory)
                                  .getChildFile ("Morphius")
                                  .getChildFile ("WebView2");
+    userDataDir.createDirectory();
 
     auto options = juce::WebBrowserComponent::Options{}
         .withBackend (juce::WebBrowserComponent::Options::Backend::webview2)
@@ -95,6 +93,12 @@ MorphiusAudioProcessorEditor::MorphiusAudioProcessorEditor (MorphiusAudioProcess
 
     webView = std::make_unique<juce::WebBrowserComponent> (options);
     addAndMakeVisible (*webView);
+
+    setResizable (true, true);
+    setResizeLimits (760, 480, 1600, 1000);
+    setSize (960, 600);
+    webView->setBounds (getLocalBounds());
+
     webView->goToURL (juce::WebBrowserComponent::getResourceProviderRoot());
 
     startTimerHz (60);
@@ -169,13 +173,17 @@ void MorphiusAudioProcessorEditor::pushParamUpdate()
 juce::File MorphiusAudioProcessorEditor::resolveUiDirectory() const
 {
     const auto appFile = juce::File::getSpecialLocation (juce::File::currentApplicationFile);
-    const std::array<juce::File, 4> candidates {
-        // Standard VST3 bundle: Morphius.vst3/Contents/Resources/ui
+    const std::array<juce::File, 6> candidates {
+        // Standard VST3 bundle: DJ Morphius VST.vst3/Contents/Resources/ui
         appFile.getParentDirectory().getParentDirectory().getChildFile ("Resources").getChildFile ("ui"),
+        // Bundle root if currentApplicationFile points to .vst3 directory
+        appFile.getChildFile ("Contents").getChildFile ("Resources").getChildFile ("ui"),
         // Standalone exe: Resources/ui
         appFile.getParentDirectory().getChildFile ("Resources").getChildFile ("ui"),
         // Adjacent ui folder
         appFile.getParentDirectory().getChildFile ("ui"),
+        // Windows standard VST3 location fallback
+        juce::File ("C:\\Program Files\\Common Files\\VST3\\DJ Morphius VST.vst3\\Contents\\Resources\\ui"),
         // Development fallback
         juce::File::getCurrentWorkingDirectory().getChildFile ("ui").getChildFile ("dist")
     };
@@ -202,7 +210,21 @@ std::optional<juce::WebBrowserComponent::Resource> MorphiusAudioProcessorEditor:
 
     const auto file = uiRootDir.getChildFile (cleanPath);
     if (! file.isAChildOf (uiRootDir) || ! file.existsAsFile())
+    {
+        if (cleanPath == "index.html")
+        {
+            const juce::String msg = "<html><body style='background:#12151c;color:#eef;font-family:sans-serif;padding:24px'>"
+                                     "<h2>DJ Morphius VST - UI resources not found</h2>"
+                                     "<p>Checked folder: <code>" + uiRootDir.getFullPathName() + "</code></p>"
+                                     "<p>App file: <code>" + juce::File::getSpecialLocation (juce::File::currentApplicationFile).getFullPathName() + "</code></p>"
+                                     "</body></html>";
+            const auto utf8 = msg.toRawUTF8();
+            const auto len = std::strlen (utf8);
+            const auto* bytes = reinterpret_cast<const std::byte*> (utf8);
+            return juce::WebBrowserComponent::Resource { std::vector<std::byte> (bytes, bytes + len), "text/html" };
+        }
         return std::nullopt;
+    }
 
     juce::MemoryBlock data;
     if (! file.loadFileAsData (data))
