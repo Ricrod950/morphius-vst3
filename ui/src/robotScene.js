@@ -333,8 +333,8 @@ export class RobotScene {
           float visibleEyeMask = eyeMask * (1.0 - angryLidCut);
           float browLidOverlay = eyeMask * angryLidCut * smoothstep(0.02, 0.18, uAnger);
 
-          vec3 unlitEye = vec3(0.020, 0.024, 0.032);
-          vec3 litEye = mix(unlitEye, vec3(0.97, 0.99, 1.0), smoothstep(0.0, 0.65, uGlow));
+          vec3 unlitEye = vec3(0.62, 0.65, 0.69);
+          vec3 litEye = mix(unlitEye, vec3(1.0, 1.0, 1.0), smoothstep(0.0, 0.65, uGlow));
           diffuseColor.rgb = mix(diffuseColor.rgb, litEye, visibleEyeMask);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.012, 0.014, 0.018), browLidOverlay);`
         )
@@ -348,7 +348,7 @@ export class RobotScene {
           totalEmissiveRadiance += coreGlowCol * emissiveAmp * chestMask;
 
           vec3 eyeGlowCol = vec3(0.98, 0.99, 1.0);
-          float eyeEmissiveAmp = energyCurve * (0.95 + uAnger * 0.35) + uPulse * 0.18 * uGlow;
+          float eyeEmissiveAmp = energyCurve * (1.15 + uAnger * 0.40) + uPulse * 0.22 * uGlow;
           totalEmissiveRadiance += eyeGlowCol * eyeEmissiveAmp * visibleEyeMask;`
         );
     };
