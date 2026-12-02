@@ -260,7 +260,24 @@ export class RobotScene {
 
           vec3 unlitCore = vec3(0.014, 0.020, 0.028);
           vec3 litCore = mix(unlitCore, max(diffuseColor.rgb, uGlowColor * 0.78), smoothstep(0.0, 0.65, uGlow));
-          diffuseColor.rgb = mix(diffuseColor.rgb, litCore, chestMask);`
+          diffuseColor.rgb = mix(diffuseColor.rgb, litCore, chestMask);
+
+          float eyeRegion =
+            smoothstep(0.048, 0.058, abs(vLocalPos.x)) *
+            smoothstep(0.200, 0.188, abs(vLocalPos.x)) *
+            smoothstep(0.244, 0.254, vLocalPos.y) *
+            (1.0 - smoothstep(0.328, 0.338, vLocalPos.y)) *
+            smoothstep(0.212, 0.224, vLocalPos.z);
+
+          float eyeMinC = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+          float eyeMaxC = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+          float eyeChroma = eyeMaxC - eyeMinC;
+          float eyeWhiteKey = smoothstep(0.56, 0.74, eyeMinC) * (1.0 - smoothstep(0.06, 0.14, eyeChroma));
+          float eyeMask = clamp(eyeRegion * eyeWhiteKey, 0.0, 1.0);
+
+          vec3 unlitEye = vec3(0.024, 0.028, 0.036);
+          vec3 litEye = mix(unlitEye, vec3(0.96, 0.98, 1.0), smoothstep(0.0, 0.70, uGlow));
+          diffuseColor.rgb = mix(diffuseColor.rgb, litEye, eyeMask);`
         )
         .replace(
           '#include <emissivemap_fragment>',
@@ -269,7 +286,11 @@ export class RobotScene {
           float hotspot = smoothstep(0.65, 1.0, uGlow);
           vec3 coreGlowCol = mix(uGlowColor, vec3(0.70, 0.98, 1.0), hotspot * 0.55);
           float emissiveAmp = energyCurve * 3.5 + uPulse * 0.85 * uGlow;
-          totalEmissiveRadiance += coreGlowCol * emissiveAmp * chestMask;`
+          totalEmissiveRadiance += coreGlowCol * emissiveAmp * chestMask;
+
+          vec3 eyeGlowCol = vec3(0.98, 0.99, 1.0);
+          float eyeEmissiveAmp = energyCurve * 0.92 + uPulse * 0.14 * uGlow;
+          totalEmissiveRadiance += eyeGlowCol * eyeEmissiveAmp * eyeMask;`
         );
     };
   }
