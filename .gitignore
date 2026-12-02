@@ -1,0 +1,8 @@
+.DS_Store
+build/
+dist-win/
+*.zip
+ui/node_modules/
+ui/dist/
+Meshy_AI_Tiny_Titan_20261201_texture_remesh_quad.glb
+MORPHIUS LOGO 2012.png

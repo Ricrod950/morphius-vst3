@@ -1,0 +1,62 @@
+name: Build Morphius VST3 for Windows 11
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-windows-vst3:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build Morphius 3D Web UI
+        working-directory: ui
+        run: |
+          npm install
+          npm run build
+
+      - name: Configure CMake (Visual Studio 2022 x64)
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64
+
+      - name: Build VST3 and Standalone (Release)
+        run: cmake --build build --config Release --target Morphius_VST3 Morphius_Standalone --parallel
+
+      - name: Verify VST3 bundle & embedded UI assets
+        shell: pwsh
+        run: |
+          $vst3 = "build/Morphius_artefacts/Release/VST3/Morphius.vst3"
+          $dll = "$vst3/Contents/x86_64-win/Morphius.vst3"
+          $idx = "$vst3/Contents/Resources/ui/index.html"
+          $glb = "$vst3/Contents/Resources/ui/tiny-titan.glb"
+          $logo = "$vst3/Contents/Resources/ui/morphius-logo.png"
+          foreach ($f in @($dll, $idx, $glb, $logo)) {
+            if (-not (Test-Path $f)) {
+              throw "Missing required bundle file: $f"
+            }
+          }
+          Write-Host "Verified VST3 bundle structure successfully."
+
+      - name: Package Morphius Windows 11 Release
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist-win | Out-Null
+          Copy-Item -Recurse "build/Morphius_artefacts/Release/VST3/Morphius.vst3" "dist-win/Morphius.vst3"
+          Copy-Item -Recurse "build/Morphius_artefacts/Release/Standalone" "dist-win/Morphius-Standalone"
+          Compress-Archive -Path "dist-win/*" -DestinationPath "Morphius-Windows11-VST3.zip" -Force
+
+      - name: Upload Morphius-Windows11-VST3 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Morphius-Windows11-VST3
+          path: Morphius-Windows11-VST3.zip
+          retention-days: 30
+

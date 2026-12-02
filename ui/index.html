@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MORPHIUS — Analog Lead / Bass Synthesizer</title>
+  </head>
+  <body>
+    <div id="app" class="chassis">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="brand-wrap">
+          <img
+            id="morphius-logo"
+            class="morphius-logo"
+            src="./morphius-logo.png"
+            alt="MORPHIUS"
+            draggable="false"
+          />
+          <span class="subtitle">TINY TITAN · ANALOG SYNTH</span>
+        </div>
+
+        <div class="topbar-right">
+          <div class="energy-meter" title="Nivel de energía del núcleo del pecho">
+            <span class="meter-label">CORE</span>
+            <div class="meter-track">
+              <div id="energy-fill" class="meter-fill"></div>
+            </div>
+            <span id="energy-pct" class="meter-pct">0%</span>
+          </div>
+
+          <div class="preset-wrap">
+            <label for="preset-select" class="sr-only">Preset</label>
+            <select id="preset-select" class="preset-select" aria-label="Preset">
+              <option value="0">Titan Sub Bass</option>
+              <option value="1">Morphius Lead</option>
+              <option value="2">Cyber Acid</option>
+              <option value="3">Dark Glide</option>
+              <option value="4">Neon Brass</option>
+              <option value="5">Deep 808</option>
+            </select>
+          </div>
+
+          <div class="status-pill" id="midi-status" title="Estado de audio / MIDI">
+            <span class="status-dot" id="midi-dot"></span>
+            <span id="midi-label">IDLE</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main 3-Column Synth Chassis -->
+      <main class="main-grid">
+        <!-- Left Panel: Exact Reference Hardware Controls -->
+        <aside class="panel panel-left" aria-label="Performance Controls">
+          <!-- Module 1: MONO / LEGATO, PORTAMENTO, MODE N/S -->
+          <section class="hw-module hw-module-top">
+            <div class="top-row-mono">
+              <div class="mono-label-stack">
+                <span>MONO</span>
+                <span>LEGATO</span>
+              </div>
+              <button
+                id="mono-btn"
+                class="led-square-btn is-on"
+                type="button"
+                aria-pressed="true"
+                title="Mono / Legato Mode"
+              ></button>
+            </div>
+
+            <div class="porta-mode-grid">
+              <div class="porta-col">
+                <div id="knob-portamento" class="knob-mount" data-param="portamento"></div>
+                <span class="hw-caption">PORTAMENTO</span>
+              </div>
+
+              <div class="mode-col">
+                <span class="hw-caption">MODE</span>
+                <div class="mode-switch-row">
+                  <button
+                    id="mode-switch"
+                    class="mode-slot"
+                    type="button"
+                    role="switch"
+                    aria-checked="false"
+                    aria-label="Synth Mode N or S"
+                    title="N: Classic Analog | S: Saturated Dual-Saw"
+                  >
+                    <span class="mode-thumb"></span>
+                  </button>
+                  <div class="mode-letters">
+                    <span id="mode-n" class="mode-letter is-active">N</span>
+                    <span id="mode-s" class="mode-letter">S</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Module 2: BEND RANGE LCD + PITCH / MOD WHEELS -->
+          <section class="hw-module hw-module-bottom">
+            <div class="bend-col">
+              <span class="hw-caption bend-title">BEND<br />RANGE</span>
+              <div class="lcd-stepper">
+                <div id="bend-lcd" class="lcd-screen" aria-live="polite">3</div>
+                <div class="lcd-arrows">
+                  <button
+                    id="bend-up"
+                    class="arrow-btn"
+                    type="button"
+                    aria-label="Increase Bend Range"
+                  >
+                    ▲
+                  </button>
+                  <button
+                    id="bend-down"
+                    class="arrow-btn"
+                    type="button"
+                    aria-label="Decrease Bend Range"
+                  >
+                    ▼
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="wheels-col">
+              <div class="wheel-unit">
+                <div
+                  id="wheel-pitch"
+                  class="mod-wheel"
+                  role="slider"
+                  aria-label="Pitch Bend Wheel"
+                  aria-valuemin="-1"
+                  aria-valuemax="1"
+                  aria-valuenow="0"
+                >
+                  <div class="wheel-grooves"></div>
+                  <div class="wheel-notch" id="notch-pitch"></div>
+                </div>
+                <span class="wheel-label">PITCH</span>
+              </div>
+
+              <div class="wheel-unit">
+                <div
+                  id="wheel-mod"
+                  class="mod-wheel"
+                  role="slider"
+                  aria-label="Modulation Wheel"
+                  aria-valuemin="0"
+                  aria-valuemax="1"
+                  aria-valuenow="0"
+                >
+                  <div class="wheel-grooves"></div>
+                  <div class="wheel-notch" id="notch-mod"></div>
+                </div>
+                <span class="wheel-label">MOD</span>
+              </div>
+            </div>
+          </section>
+        </aside>
+
+        <!-- Center Stage: 3D Tiny Titan Robot -->
+        <section class="stage-center" aria-label="3D Robot Viewport">
+          <div id="robot-viewport" class="robot-viewport"></div>
+          <div id="stage-aura" class="stage-aura"></div>
+          <div id="loading-overlay" class="loading-overlay">
+            <div class="loader-ring"></div>
+            <span>CARGANDO TITAN 3D…</span>
+          </div>
+          <div class="stage-hint">Arrastra para rotar · Doble clic para centrar</div>
+        </section>
+
+        <!-- Right Panel: Minimalist Analog Lead / Bass Tone Controls -->
+        <aside class="panel panel-right" aria-label="Tone Controls">
+          <div class="tone-header">ANALOG CORE</div>
+          <div class="tone-knobs">
+            <div class="tone-item">
+              <div id="knob-cutoff" class="knob-mount" data-param="cutoff"></div>
+              <span class="hw-caption">CUTOFF</span>
+              <span id="val-cutoff" class="knob-readout">3.2 kHz</span>
+            </div>
+            <div class="tone-item">
+              <div id="knob-resonance" class="knob-mount" data-param="resonance"></div>
+              <span class="hw-caption">RESO</span>
+              <span id="val-resonance" class="knob-readout">28%</span>
+            </div>
+            <div class="tone-item">
+              <div id="knob-subDrive" class="knob-mount" data-param="subDrive"></div>
+              <span class="hw-caption">SUB / DRIVE</span>
+              <span id="val-subDrive" class="knob-readout">40%</span>
+            </div>
+            <div class="tone-item">
+              <div id="knob-release" class="knob-mount" data-param="release"></div>
+              <span class="hw-caption">RELEASE</span>
+              <span id="val-release" class="knob-readout">280 ms</span>
+            </div>
+            <div class="tone-item">
+              <div id="knob-outputGain" class="knob-mount" data-param="outputGain"></div>
+              <span class="hw-caption">OUTPUT</span>
+              <span id="val-outputGain" class="knob-readout">78%</span>
+            </div>
+          </div>
+        </aside>
+      </main>
+
+      <!-- Bottom Interactive 2-Octave Keyboard -->
+      <footer class="keyboard-dock">
+        <div class="kb-meta">
+          <span>TECLADO</span>
+          <span class="kb-keys-hint">PC: A W S E D F T G Y H U J K O L P</span>
+        </div>
+        <div id="mini-keyboard" class="mini-keyboard" aria-label="Synthesizer Keyboard"></div>
+      </footer>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
+
